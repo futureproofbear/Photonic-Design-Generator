@@ -1,0 +1,7 @@
+id = "drc-deck-not-run-is-not-a-pass"
+origin = ".claude/LESSONS.md T022 (a rule that has nothing to compare reports nothing, and that is not a pass); README.md Prerequisites (declared rules are a smoke test)"
+description = "In-process rules clean, foundry deck not executed. picchain records a warning and drc.clean stays true; the drc gate must fail with drc.deck-not-run."
+run = "python -m picchain.harness_adapter convert metrics.json --design design.yaml --stages drc --violations {violations}"
+expect_exit = 1
+expect_violations = ["drc.deck-not-run"]
+timeout = 120

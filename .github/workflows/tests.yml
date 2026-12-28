@@ -56,3 +56,21 @@ jobs:
       - run: pip install -e design-chain
       - run: python -m picchain.cli run ../examples/minimal_ridge/design.yaml --no-figures --no-report
         working-directory: design-chain
+      # The same design through the harness stage graph: every gate calls the
+      # CLI above, and the checkpoint it leaves is what `harness brief` resumes from.
+      - run: python -m harness run --all --design examples/minimal_ridge
+      - run: python -m harness brief --design examples/minimal_ridge
+
+  # The shared runtime's own tests, and the regression suite of failures this
+  # chain has already had (regress/cases/*/case.toml). The suite needs no FDTD
+  # and no KLayout application: it runs in well under a minute.
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "design-chain[dev]"
+      - run: python -m pytest -q harness/tests
+      - run: python -m harness regress

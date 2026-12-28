@@ -1,0 +1,7 @@
+id = "kappa-crosscheck-unresolved"
+origin = ".claude/LESSONS.md T018 (a cross-check without a convergence guard is not a cross-check), T025 (like for like), L010; picchain/stages/s09_fdtd.py convergence guard"
+description = "A band-structure kappa that disagrees 1.63x with coupled-mode theory, on a mesh that moves it by as much. The gate must call it unresolved (with the mechanical resolution fix), not report a disagreement. No meep needed: the recorded metrics are converted."
+run = "python -m picchain.harness_adapter convert metrics.json --design design.yaml --stages fdtd --violations {violations}"
+expect_exit = 1
+expect_violations = ["fdtd.bandstructure-unresolved"]
+timeout = 120

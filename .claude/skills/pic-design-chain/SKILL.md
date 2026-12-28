@@ -19,6 +19,20 @@ run → read metrics.verify.rows → change ONE field → run → …
 Exit codes are the branch condition: 0 targets met, 1 a stage raised, 2
 verification failed, 3 malformed invocation.
 
+Where the design carries a `stages.toml`, the same loop runs through the harness
+(`docs/harness_checkpoint_repair_regress.md`), from the repository root:
+
+```
+python -m harness brief --design <dir>          # start here, not from a transcript
+python -m harness run --next --resume --design <dir>
+python -m harness repair <stage> --design <dir> # mechanical fixes only; else .harness/blocker.md
+python -m harness note decision "..." --stage <stage> --why "..."
+```
+
+Gate exit codes differ from the CLI's: 0 pass, 1 a criterion unmet, 2 an
+environment problem (violation ids `env.*`). A new failure becomes a case under
+`regress/cases/` before it is fixed; `python -m harness regress` before a push.
+
 ## Method
 
 1. **Read the targets before the results.** The `targets:` block states what the

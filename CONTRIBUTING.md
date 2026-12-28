@@ -31,6 +31,14 @@ is a required dependency. Nothing needs meep.
 
 `python -m picchain.cli doctor` reports what is absent and what to install.
 
+The regression suite, one case per failure the chain has already had, and the
+shared runtime's own tests:
+
+```bash
+python -m harness regress             # from the repository root, about 20 s
+python -m pytest -q harness/tests
+```
+
 ## What a good change looks like
 
 **A solver is validated against a closed form, not against its own last

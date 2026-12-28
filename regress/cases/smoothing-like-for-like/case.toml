@@ -1,0 +1,6 @@
+id = "smoothing-like-for-like"
+origin = ".claude/LESSONS.md T025 (a cross-check computed by two different code paths must be made like for like) and T026"
+description = "The band-structure reduction called the Fourier coefficient without the period and smoothing, so the two kappa paths differed by a default; a calibration was fitted to the artefact. The arithmetic checks that close it: at sigma = 0 both paths agree exactly, and smoothing scales kappa by exactly its factor."
+run = "python -m pytest -q -p no:cacheprovider ../../../design-chain/tests/test_solvers.py -k \"no_smoothing_is_the_identity or smoothing_reduces_kappa_by_exactly_that_factor\""
+expect_exit = 0
+timeout = 300

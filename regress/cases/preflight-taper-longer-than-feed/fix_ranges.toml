@@ -1,0 +1,4 @@
+# The designer accepts any taper length in this range, so shortening it to fit
+# the feed is a mechanical fix (picchain/harness_adapter.py _taper_fit_fix).
+[ranges]
+"layout.taper_length_um" = [100.0, 300.0]

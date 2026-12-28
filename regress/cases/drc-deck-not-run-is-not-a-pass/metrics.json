@@ -1,0 +1,40 @@
+{
+  "_fixture": "Shape of a picchain metrics.json drc section (s06_drc.run) where the in-process rules pass and the foundry deck could not be executed.",
+  "run_id": "fixture-drc",
+  "status": "ok",
+  "warnings": [],
+  "warning_records": [],
+  "metrics": {
+    "drc": {
+      "enabled": true,
+      "checked": "device",
+      "rules_checked": 2,
+      "error_violations": 0,
+      "clean": true,
+      "results": [
+        {
+          "name": "ridge_min_width",
+          "kind": "width",
+          "layer": "ridge",
+          "value_um": 0.5,
+          "severity": "error",
+          "violations": 0,
+          "status": "pass"
+        },
+        {
+          "name": "ridge_min_space",
+          "kind": "space",
+          "layer": "ridge",
+          "value_um": 0.5,
+          "severity": "error",
+          "violations": 0,
+          "status": "pass"
+        }
+      ],
+      "deck": {
+        "deck": "smoke_deck.drc",
+        "error": "the KLayout application was not found, and the Python module cannot execute a runset. Set drc.klayout_exe, or install the portable build"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+id = "preflight-taper-longer-than-feed"
+origin = ".claude/LESSONS.md T052 (a clamp turns a modelling failure into a passing check); design-chain/src/picchain/preflight.py taper_fits_in_the_feed"
+description = "A feed shorter than the taper drawn inside it leaves no straight guide; the circuit stage used to clamp it to 1 um and report a device that did not exist. Preflight must refuse it before any solver runs."
+run = "python -m picchain.harness_adapter preflight design.yaml --violations {violations}"
+expect_exit = 1
+expect_violations = ["preflight.taper_fits_in_the_feed"]
+timeout = 120

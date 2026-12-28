@@ -1,0 +1,9 @@
+# Bounds within which `python -m harness repair` may change a field of
+# design.yaml without judgement (picchain/harness_adapter.py). Resolution-type
+# fields have built-in bounds; a field listed here is narrowed to, or for any
+# other field opened to, the range given. A field not covered is never changed
+# mechanically: the violation then carries a suggested action for a person.
+
+[ranges]
+# The reflection sweep. Wider costs nothing but points; the mirror is unchanged.
+"grating.span_GHz" = [160.0, 20000.0]

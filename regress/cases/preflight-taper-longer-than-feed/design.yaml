@@ -1,0 +1,56 @@
+# Regression fixture, derived from examples/minimal_ridge/design.yaml with a
+# coarse mesh so that a run takes seconds. The numbers are not a design.
+meta:
+  name: taper_longer_than_feed
+  title: "regression fixture: taper_longer_than_feed"
+  status: scaffold
+
+platform:
+  film_material: LiNbO3
+  film_thickness_um: 0.400
+  etch_depth_um: 0.200
+  sidewall_deg: 80.0
+  box_thickness_um: 4.7
+  clad_thickness_um: 2.0
+
+mesh:
+  d_fine_um: 0.025              # coarse on purpose: seconds, not half a minute
+  d_coarse_um: 0.1
+
+waveguide:
+  top_width_um: 1.0
+  wavelength_um: 1.55
+
+grating:
+  enabled: true
+  order: 1
+  period_um: 0.4322
+  length_um: 500.0
+  post_width_um: 0.30
+  post_gap_um: 0.50
+  span_GHz: 6000.0
+  points: 4001
+
+electrodes:
+  enabled: false
+
+cavity:
+  enabled: true
+  feed_length_um: 210.0         # T052: a 210 um feed ...
+
+layout:
+  enabled: true
+  taper_length_um: 250.0        # ... carrying a taper longer than itself
+
+targets:
+  - metric: mode.n_guided_modes
+    max: 1.0
+    severity: must
+    source: "single lateral mode is required"
+  - metric: grating.peak_reflectivity
+    min: 0.50
+    max: 0.99
+    severity: must
+    source: "a usable mirror, not a perfect one"
+
+stages: [mode, grating, verify]
