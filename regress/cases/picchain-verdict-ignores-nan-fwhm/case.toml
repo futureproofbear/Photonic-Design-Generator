@@ -1,0 +1,8 @@
+id = "picchain-verdict-ignores-nan-fwhm"
+origin = ".claude/LESSONS.md T023 and T051 (the acceptance verdict is not a summary of the run)"
+description = "picchain's own verdict on the run of grating-span-never-reaches-half-power. It ought to refuse a nan FWHM and does not."
+run = "python -m picchain.cli run design.yaml --no-figures --no-report"
+expect_exit = 2
+status = "expected-fail"
+reason = "verify grades declared targets only, so a nan FWHM that no target names passes with exit 0. The harness adapter grades it instead (case grating-span-never-reaches-half-power). When picchain grades unbounded sweeps itself this becomes unexpected-pass: make the case active then."
+timeout = 600

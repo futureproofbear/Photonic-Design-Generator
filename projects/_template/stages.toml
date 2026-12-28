@@ -1,0 +1,252 @@
+# Stage graph template for the harness runtime (harness/README.md).
+#
+# Copy this file beside a design, as designs/<design>/stages.toml, and delete
+# the stages the design does not declare in its own `stages:` list. Optionally
+# add designs/<design>/fix_ranges.toml (see examples/minimal_ridge/) to declare
+# the ranges inside which the repair loop may change a field without judgement.
+#
+# The stages mirror picchain's own stages and their dependency map
+# (design-chain/src/picchain/stages/__init__.py), preceded by the design-file
+# preconditions. Every gate calls the existing CLI through
+# picchain.harness_adapter, which runs `picchain.cli run --stages <stage>` and
+# turns the metric tree into harness violations.
+#
+#   python -m harness run --all --quick --design projects/<scope>/designs/<design>
+#   python -m harness brief --design projects/<scope>/designs/<design>
+#
+# --quick skips the heavy gates (fdtd); the stage is then reported not-run.
+
+[design]
+name = "<design>"
+description = "<one line>"
+
+[[stage]]
+key = "preflight"
+title = "Design-file preconditions and the external tools the stages need"
+inputs = ["design.yaml", "../_platform/platform.yaml", "fix_ranges.toml"]
+
+[[stage]]
+key = "mode"
+depends_on = ["preflight"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+tools = { picchain = "python -c \"import picchain; print(picchain.__version__)\"" }
+
+[[stage]]
+key = "taper"
+depends_on = ["mode"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "bend"
+depends_on = ["mode"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "facet"
+depends_on = ["mode"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "fem"
+title = "Independent finite-element cross-check of the mode solver"
+depends_on = ["mode"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+tools = { femwell = "python -c \"import femwell, importlib.metadata as m; print(m.version('femwell'))\"" }
+
+[[stage]]
+key = "grating"
+depends_on = ["mode"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "fdtd"
+title = "Time-domain or band-structure cross-check (meep/MPB, hours)"
+depends_on = ["grating"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "eo"
+depends_on = ["grating"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "cavity"
+depends_on = ["eo"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "dynamics"
+depends_on = ["cavity"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "circuit"
+depends_on = ["grating"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "layout"
+depends_on = ["grating"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "reticle"
+depends_on = ["layout"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "drc"
+title = "Declared rules, then the foundry deck (KLayout application)"
+depends_on = ["layout"]
+inputs = ["design.yaml", "../_platform/platform.yaml", "../../pdk/**/*.drc", "../../pdk/**/*.lydrc"]
+on_fail = "layout"
+
+[[stage]]
+key = "mask"
+depends_on = ["layout"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+on_fail = "layout"
+
+[[stage]]
+key = "verify"
+title = "Acceptance: every declared target, findings, material provenance"
+depends_on = ["taper", "bend", "facet", "fem", "cavity", "dynamics", "circuit", "reticle", "drc", "mask"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+[[stage]]
+key = "release"
+title = "Readiness conditions and the manifest"
+depends_on = ["verify"]
+inputs = ["design.yaml", "../_platform/platform.yaml"]
+
+# --- gates -------------------------------------------------------------------
+
+[[gate]]
+stage = "preflight"
+name = "preconditions"
+run = "python -m picchain.harness_adapter preflight design.yaml --violations {violations}"
+timeout = 120
+retries = 0
+
+[[gate]]
+stage = "preflight"
+name = "external tools"
+# meep is probed by the fdtd gate itself, so a design without the heavy stage
+# is not held up by a WSL probe
+run = "python -m picchain.harness_adapter tools design.yaml --stages fem,circuit,drc --violations {violations}"
+timeout = 300
+retries = 0
+
+[[gate]]
+stage = "mode"
+name = "mode solve"
+run = "python -m picchain.harness_adapter stage design.yaml --stages mode --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "taper"
+name = "taper"
+run = "python -m picchain.harness_adapter stage design.yaml --stages taper --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "bend"
+name = "bend"
+run = "python -m picchain.harness_adapter stage design.yaml --stages bend --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "facet"
+name = "facet"
+run = "python -m picchain.harness_adapter stage design.yaml --stages facet --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "fem"
+name = "fem cross-check"
+run = "python -m picchain.harness_adapter stage design.yaml --stages fem --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "grating"
+name = "grating"
+run = "python -m picchain.harness_adapter stage design.yaml --stages grating --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "fdtd"
+name = "fdtd cross-check"
+run = "python -m picchain.harness_adapter stage design.yaml --stages fdtd --timeout 25200 --violations {violations}"
+timeout = 26000
+heavy = true
+retries = 1
+transient_patterns = ["Wsl/Service/", "WSL_E_(VM|SERVICE|TIMEOUT)"]
+
+[[gate]]
+stage = "eo"
+name = "electro-optic"
+run = "python -m picchain.harness_adapter stage design.yaml --stages eo --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "cavity"
+name = "cavity"
+run = "python -m picchain.harness_adapter stage design.yaml --stages cavity --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "dynamics"
+name = "dynamics"
+run = "python -m picchain.harness_adapter stage design.yaml --stages dynamics --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "circuit"
+name = "circuit"
+run = "python -m picchain.harness_adapter stage design.yaml --stages circuit --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "layout"
+name = "layout"
+run = "python -m picchain.harness_adapter stage design.yaml --stages layout --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "reticle"
+name = "reticle"
+run = "python -m picchain.harness_adapter stage design.yaml --stages reticle --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "drc"
+name = "drc"
+run = "python -m picchain.harness_adapter stage design.yaml --stages drc --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "mask"
+name = "mask"
+run = "python -m picchain.harness_adapter stage design.yaml --stages mask --violations {violations}"
+timeout = 3600
+
+[[gate]]
+stage = "verify"
+name = "acceptance"
+run = "python -m picchain.harness_adapter stage design.yaml --violations {violations}"
+timeout = 7200
+
+[[gate]]
+stage = "release"
+name = "readiness"
+run = "python -m picchain.harness_adapter stage design.yaml --stages release --violations {violations}"
+timeout = 3600
+
+# --- the mechanical fixer ------------------------------------------------------
+
+[[fixer]]
+action = "set-field"
+run = "python -m picchain.harness_adapter set-field {file} --assign {assign} --reason {reason}"
+timeout = 120
+idempotent = false
+retries = 0

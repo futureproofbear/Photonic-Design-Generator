@@ -1,0 +1,33 @@
+{
+  "_fixture": "Shape of a picchain metrics.json for an fdtd band-structure run (s09_fdtd._run_bands). Numbers are illustrative: they reproduce the situation of LESSONS T018/T039, where the mesh shift between resolutions 10 and 20 is as large as the disagreement with the coupled-mode value.",
+  "run_id": "fixture-kappa",
+  "status": "ok",
+  "warnings": [],
+  "warning_records": [],
+  "metrics": {
+    "grating": {
+      "enabled": true,
+      "kappa_per_cm": 22.9,
+      "fwhm_GHz": 170.9,
+      "peak_reflectivity": 0.665
+    },
+    "fdtd": {
+      "enabled": true,
+      "structure": "bandstructure",
+      "solver": "mpb",
+      "chain_2d_kappa_per_cm": 10.0,
+      "kappa_per_cm": 16.3,
+      "kappa_ratio_mpb_over_chain": 1.63,
+      "kappa_3d_chain_per_cm": 22.9,
+      "convergence": {
+        "guarded": true,
+        "coarse_resolution": 10,
+        "kappa_coarse_per_cm": 22.7,
+        "ratio_coarse": 2.27,
+        "mesh_shift_per_cm": 6.4,
+        "difference_per_cm": 6.3,
+        "resolved": false
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+id = "findings-enforced-unacknowledged"
+origin = ".claude/LESSONS.md T051 (ninety warnings, and nothing read them); design-chain/IMPROVEMENTS.md section 17"
+description = "With warnings.enforce on, a finding the design has not acknowledged must fail the acceptance gate: a newly appearing warning breaks the run."
+run = "python -m picchain.harness_adapter stage design.yaml --violations {violations}"
+expect_exit = 1
+expect_violations = ["verify.findings-unacknowledged"]
+timeout = 600

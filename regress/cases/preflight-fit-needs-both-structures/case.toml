@@ -1,0 +1,6 @@
+id = "preflight-fit-needs-both-structures"
+origin = ".claude/LESSONS.md T064 (a precondition that asserts a fit must ask whether both things exist) and T053"
+description = "A widened guide with the electrodes switched off was refused because the absent electrode gap no longer cleared the ridge. With the stage disabled the design must pass preflight."
+run = "python -m picchain.harness_adapter preflight design.yaml --violations {violations}"
+expect_exit = 0
+timeout = 120

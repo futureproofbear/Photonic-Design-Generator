@@ -20,6 +20,9 @@ Photonic-Design-Generator/
 ├── references/         public literature underpinning the examples       [GENERIC]
 ├── templates/          fragments proven on two or more designs           [GENERIC]
 ├── tools/              the IP boundary check                        [GENERIC]
+├── harness/            shared runtime: stage graph, checkpoint, repair,
+│                       regression (vendored, never edited here)     [GENERIC]
+├── regress/            regression cases, one per failure already met [GENERIC]
 └── projects/           one folder per design scope             [PROPRIETARY]
     ├── _template/          copy this to start a new scope
     └── <scope>/            self-contained: designs, docs, references, PDK
@@ -53,6 +56,7 @@ generator is shared.
 |---|---|
 | understand the design, simulation and verification flow | [docs/design_simulation_verification_flow.md](docs/design_simulation_verification_flow.md) |
 | **operate the chain** | [design-chain/PICCHAIN_REFERENCE.md](design-chain/PICCHAIN_REFERENCE.md) |
+| resume a design, repair it within bounds, run the regression suite | [docs/harness_checkpoint_repair_regress.md](docs/harness_checkpoint_repair_regress.md) |
 | assess whether the toolchain is trustworthy | [examples/edbr_tfln_baseline/TOOLCHAIN_VALIDATION.md](examples/edbr_tfln_baseline/TOOLCHAIN_VALIDATION.md) |
 | install and execute the chain | [design-chain/PICCHAIN_REFERENCE.md](design-chain/PICCHAIN_REFERENCE.md) |
 | start a new design scope | [projects/README.md](projects/README.md) |

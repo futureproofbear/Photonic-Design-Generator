@@ -1,0 +1,79 @@
+# Stage graph of this design for the harness runtime (harness/README.md).
+#
+# The stages mirror the picchain stages the design declares (mode, grating,
+# verify), preceded by the design-file preconditions. Each gate calls the
+# existing CLI through picchain.harness_adapter, which runs `picchain.cli run`
+# for the stage and turns the metric tree into harness violations.
+#
+#   python -m harness run --all --design examples/minimal_ridge     # from the repo root
+#   python -m harness brief --design examples/minimal_ridge
+#   python -m harness repair grating --design examples/minimal_ridge
+#
+# The `python` on PATH must be the interpreter picchain is installed in.
+
+[design]
+name = "minimal_ridge"
+description = "A single-mode ridge with a first-order Bragg mirror"
+
+[[stage]]
+key = "preflight"
+title = "Design-file preconditions"
+description = "picchain.preflight: contradictions knowable from the file, before any solver"
+inputs = ["design.yaml", "fix_ranges.toml"]
+
+[[stage]]
+key = "mode"
+title = "Cross-section mode solve"
+depends_on = ["preflight"]
+inputs = ["design.yaml"]
+tools = { picchain = "python -c \"import picchain; print(picchain.__version__)\"" }
+
+[[stage]]
+key = "grating"
+title = "Bragg mirror: coupling, reflection spectrum"
+depends_on = ["mode"]
+inputs = ["design.yaml"]
+on_fail = "grating"
+
+[[stage]]
+key = "verify"
+title = "Acceptance: every declared target, findings, material provenance"
+description = "The full declared stage list, graded as `picchain run` grades it, plus numerical adequacy"
+depends_on = ["grating"]
+inputs = ["design.yaml"]
+
+[[gate]]
+stage = "preflight"
+name = "preconditions"
+run = "python -m picchain.harness_adapter preflight design.yaml --violations {violations}"
+timeout = 120
+retries = 0
+
+[[gate]]
+stage = "mode"
+name = "mode solve"
+run = "python -m picchain.harness_adapter stage design.yaml --stages mode --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "grating"
+name = "grating"
+run = "python -m picchain.harness_adapter stage design.yaml --stages grating --violations {violations}"
+timeout = 1800
+
+[[gate]]
+stage = "verify"
+name = "acceptance"
+run = "python -m picchain.harness_adapter stage design.yaml --violations {violations}"
+timeout = 3600
+
+# The one mechanical fixer. It edits scalars in design.yaml, keeps every comment,
+# notes the old value beside the new one, and refuses an edit after which the file
+# no longer loads as a design. The adapter only proposes it for numerical adequacy
+# (sweep span, slice count, mesh, resolution) or inside a range in fix_ranges.toml.
+[[fixer]]
+action = "set-field"
+run = "python -m picchain.harness_adapter set-field {file} --assign {assign} --reason {reason}"
+timeout = 120
+idempotent = false
+retries = 0

@@ -1,0 +1,7 @@
+id = "grating-span-never-reaches-half-power"
+origin = ".claude/LESSONS.md T023 (a range that never reached its limit is a statement about the driver); examples/minimal_ridge/design.yaml span_GHz note"
+description = "With the default 160 GHz span a 500 um first-order mirror never falls to half power, the FWHM comes back nan, and picchain verify still passes. The grating gate must fail it and offer the mechanical span fix."
+run = "python -m picchain.harness_adapter stage design.yaml --stages grating --violations {violations}"
+expect_exit = 1
+expect_violations = ["grating.span-too-narrow"]
+timeout = 600

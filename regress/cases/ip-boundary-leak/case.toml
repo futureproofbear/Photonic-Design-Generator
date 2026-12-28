@@ -1,0 +1,7 @@
+id = "ip-boundary-leak"
+origin = "README.md The IP Boundary; CONTRIBUTING.md; .gitignore note (projects/ exclusion commented out until 2026-08-11)"
+description = "A project term written into the generic tree must be found by tools/check_ip_boundary.py, which CI runs. The fixture tree has its own projects/ folder and an invented term."
+run = "python -I ../../../tools/check_ip_boundary.py --root tree"
+expect_exit = 1
+expect_violations = ["zorblax-optics", "notes.md"]
+timeout = 120

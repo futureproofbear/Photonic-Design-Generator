@@ -349,7 +349,6 @@ def deck_layer_coverage(deck_text: str, gds_path) -> dict:
 
 def run_deck(design, ctx, gds_path) -> dict:
     """Execute a foundry runset against the emitted mask."""
-    import subprocess
     from pathlib import Path
 
     cfg = design.drc
@@ -385,12 +384,21 @@ def run_deck(design, ctx, gds_path) -> dict:
         )
     cmd = [exe, "-b", "-r", str(script),
            "-rd", f"input={gds_abs}", "-rd", f"report={report}"]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg.deck_timeout_s)
+    # Through the harness tool wrapper where the repository carries it: every
+    # attempt is logged to the run's ops.jsonl, a timeout or a licence or network
+    # failure is classified as transient and retried once, and anything else is
+    # left to fail as before. Without the harness this is a plain subprocess call.
+    from ..harness_adapter import run_external
+    proc = run_external(cmd, op_id="klayout:drc-deck", timeout=cfg.deck_timeout_s,
+                        ops_log=ctx.run_dir / "ops.jsonl", idempotent=True, retries=1)
     (ctx.run_dir / "drc_deck.log").write_text(
-        (proc.stdout or "") + "\n--- stderr ---\n" + (proc.stderr or ""), encoding="utf-8")
+        proc["stdout"] + "\n--- stderr ---\n" + proc["stderr"], encoding="utf-8")
+    if proc["exit"] is None:
+        raise RuntimeError(f"the KLayout runset timed out after {cfg.deck_timeout_s} s "
+                           f"({proc['attempts']} attempt(s))")
 
     if not report.exists():
-        tail = (proc.stderr or proc.stdout or "").strip()[-600:]
+        tail = (proc["stderr"] or proc["stdout"] or "").strip()[-600:]
         raise RuntimeError(f"the runset produced no report database\n{tail}")
 
     counts = parse_report(report)

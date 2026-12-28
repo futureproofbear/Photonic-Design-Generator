@@ -1,0 +1,7 @@
+id = "ip-boundary-submodule"
+origin = "tools/check_ip_boundary.py docstring (the framework mounted as .framework/ in an application repository); commit 0a61821 documenting the submodule pattern"
+description = "Under the submodule arrangement the application root declares one proprietary_terms.txt; a term leaking into the framework tree must still be found."
+run = "python -I ../../../tools/check_ip_boundary.py --root app/.framework"
+expect_exit = 1
+expect_violations = ["quillfeather-labs"]
+timeout = 120

@@ -1,0 +1,7 @@
+id = "env-klayout-path-invalid"
+origin = "README.md Prerequisites (the KLayout application, not the module); picchain/stages/s06_drc.py find_klayout falls back to PATH"
+description = "A design naming a KLayout binary that does not exist would be checked by whatever KLayout is on PATH, or only by the smoke rules. The tool check must stop it as an environment problem (exit 2), before any solve."
+run = "python -m picchain.harness_adapter tools design.yaml --stages drc --violations {violations}"
+expect_exit = 2
+expect_violations = ["env.tool-path-invalid"]
+timeout = 120

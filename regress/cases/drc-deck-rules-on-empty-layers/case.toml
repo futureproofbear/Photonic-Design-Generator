@@ -1,0 +1,7 @@
+id = "drc-deck-rules-on-empty-layers"
+origin = ".claude/LESSONS.md T044 (a check that ran is not a check that could have failed) and T021"
+description = "A clean foundry deck whose metal layer carries no polygon: every metal rule was evaluated against nothing. The gate passes (no rule failed) but must report drc.deck-layer-empty."
+run = "python -m picchain.harness_adapter convert metrics.json --design design.yaml --stages drc --violations {violations}"
+expect_exit = 0
+expect_violations = ["drc.deck-layer-empty"]
+timeout = 120

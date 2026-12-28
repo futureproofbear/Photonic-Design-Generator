@@ -1,0 +1,7 @@
+id = "preflight-unit-magnitude"
+origin = "design-chain/IMPROVEMENTS.md section 18 (units and magnitude); picchain/preflight.py declared_magnitudes_are_plausible"
+description = "A ridge width entered in nanometres where micrometres are meant passes every type check and violates no bound. Preflight must refuse it and the adapter must suggest the unit, without changing it mechanically."
+run = "python -m picchain.harness_adapter preflight design.yaml --violations {violations}"
+expect_exit = 1
+expect_violations = ["preflight.declared_magnitudes_are_plausible"]
+timeout = 120
